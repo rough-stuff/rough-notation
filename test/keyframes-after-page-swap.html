@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Keyframes after a page swap</title>
+<style>
+  main {
+    padding: 24px;
+    font: 24px system-ui;
+  }
+</style>
+<main><span>Something worth noting</span></main>
+<script type="module">
+  import { annotate } from '../lib/rough-notation.esm.js';
+
+  const target = document.querySelector('main span');
+  const annotateTarget = () => annotate(target, { type: 'underline', color: '#17665b', animationDuration: 200 });
+  const keyframeStyles = () => [...document.head.querySelectorAll('style')]
+    .filter(style => style.textContent.includes('@keyframes rough-notation-dash'));
+
+  const initialAnnotation = annotateTarget();
+  initialAnnotation.show();
+  keyframeStyles()[0].remove();
+  initialAnnotation.remove();
+
+  const currentAnnotation = annotateTarget();
+  currentAnnotation.show();
+  if (keyframeStyles().length !== 1) {
+    throw new Error('The new annotation did not restore its animation stylesheet');
+  }
+  annotateTarget().remove();
+  if (keyframeStyles().length !== 1) {
+    throw new Error('An additional annotation duplicated the animation stylesheet');
+  }
+  document.documentElement.dataset.result = 'pass';
+</script>
